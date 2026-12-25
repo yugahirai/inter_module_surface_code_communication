@@ -6,3 +6,4 @@ paper.pdf
 circuit/
 figs/
 noise_circuit/
+make_circuit.sh
