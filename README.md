@@ -257,13 +257,3 @@ noisy = add_noise(circuit, "SI1000_modular", 1e-3, builder.module_of, N=10, free
 | `src/_decoders.py` | decoders for `run_sinter.py --decoder` |
 | `src/intermodule_ls/circuit_builder/` | lattice surgery circuits: `_merge_<schedule>.py` for the interfaces, and `_tels.py` |
 | `src/modular_hyperbolic/` | hyperbolic codes: the surfaces (`surfaces/*.toml`), the circuit builders and the drawings |
-
-## Citation
-
-```bibtex
-@misc{hirai2026intermodule,
-  title  = {Inter-Module Surface-Code Communication at Full Distance with d Noisy Links and d/2 Rounds},
-  author = {Hirai, Yuga and Suzuki, Yasunari},
-  year   = {2026}
-}
-```
