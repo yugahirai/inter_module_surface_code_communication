@@ -4,4 +4,3 @@ __pycache__/
 .ruff_cache/
 paper.pdf
 noise_circuit/
-make_circuit.sh
