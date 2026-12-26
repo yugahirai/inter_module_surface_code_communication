@@ -2,6 +2,9 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parents[3]
 CIRCUIT_DIR = PROJECT_DIR / "circuit"
+# the circuits of the two code families
+LATTICE_SURGERY_DIR = CIRCUIT_DIR / "intermodule_ls"
+HYPERBOLIC_DIR = CIRCUIT_DIR / "modular_hyperbolic"
 CSV_DIR = PROJECT_DIR / "csv"
 FIGS_DIR = PROJECT_DIR / "figs"
 
@@ -35,14 +38,28 @@ def is_tels(protocol: str) -> bool:
 
 
 def circuit_path(
-    noise: str, schedule: str, d: int, labels: list[str] = (), p: float = None
+    noise_model: str,
+    schedule: str,
+    d: int,
+    labels: list[str] = (),
+    p: float = None,
+    N: float = None,
 ) -> Path:
-    # circuit/[<labels>/]<noise family>/<schedule>/circuit_<protocol>_d<d>_t1_<...>.stim
-    # noise: the noise of the file, e.g. SI1000 or SI1000_modular_N10
-    # p: None is the circuit without noise
+    # circuit/intermodule_ls/<labels>/<noise model>/<schedule>/
+    #     circuit_<protocol>_d<d>_t1_<without_noise or p<p>_<noise model>[_N<N>]>.stim
+    # the folder <labels> always names the rounds: rounds_d, tels_P4_rounds_dover2, ...
+    # p: None is the circuit without noise; N: seam noise factor of a _modular model
     names = [PROTOCOL, *labels] + ([] if schedule == "lrc_z2z" else [schedule])
-    folder = CIRCUIT_DIR / "_".join(labels) / noise.split(MODULAR_SUFFIX)[0] / schedule
-    suffix = "without_noise" if p is None else f"p{p}_{noise}"
+    rounds = (
+        [] if any(label.startswith("rounds_") for label in labels) else ["rounds_d"]
+    )
+    folder = LATTICE_SURGERY_DIR / "_".join([*labels, *rounds]) / noise_model / schedule
+    if p is None:
+        suffix = "without_noise"
+    elif noise_model.endswith(MODULAR_SUFFIX):
+        suffix = f"p{p}_{noise_model}_N{N:g}"
+    else:
+        suffix = f"p{p}_{noise_model}"
     return folder / f"circuit_{'_'.join(names)}_d{d}_t1_{suffix}.stim"
 
 

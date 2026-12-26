@@ -1,0 +1,55 @@
+name = "genus5_star"
+kind = "hyperbolic"
+
+[tiling]
+squares = 12
+vertex_degree = 12
+pairs = [
+  [0, 1, 6, 2], [1, 1, 7, 2], [2, 1, 8, 2], [3, 1, 9, 2], [4, 1, 10, 2], [5, 1, 11, 2],
+  [0, 3, 6, 4], [1, 3, 7, 4], [2, 3, 8, 4], [3, 3, 9, 4], [4, 3, 10, 4], [5, 3, 11, 4],
+  [0, 2, 11, 1], [1, 2, 6, 1], [2, 2, 7, 1], [3, 2, 8, 1], [4, 2, 9, 1], [5, 2, 10, 1],
+  [0, 4, 11, 3], [1, 4, 6, 3], [2, 4, 7, 3], [3, 4, 8, 3], [4, 4, 9, 3], [5, 4, 10, 3],
+]
+
+[layout]
+gap = 4
+boxes = [
+  [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 1], [1, 1],
+  [2, 1], [3, 1], [4, 1], [5, 1],
+]
+
+[observables.logical_z]
+ZA0 = { squares = [0, 6], flow = 0 }
+ZA1 = { squares = [1, 7], flow = 0 }
+ZA2 = { squares = [2, 8], flow = 0 }
+ZA3 = { squares = [3, 9], flow = 0 }
+ZA4 = { squares = [4, 10], flow = 0 }
+ZB0 = { squares = [0, 11], flow = 1 }
+ZB1 = { squares = [1, 6], flow = 1 }
+ZB2 = { squares = [2, 7], flow = 1 }
+ZB3 = { squares = [3, 8], flow = 1 }
+ZB4 = { squares = [4, 9], flow = 1 }
+
+[observables.logical_x]
+ZA0 = [0, 11]
+ZA1 = [0, 1, 6, 11]
+ZA2 = [0, 1, 2, 6, 7, 11]
+ZA3 = [4, 5, 9, 10]
+ZA4 = [5, 10]
+ZB0 = [5, 11]
+ZB1 = [0, 5, 6, 11]
+ZB2 = [0, 1, 5, 6, 7, 11]
+ZB3 = [3, 4, 9, 10]
+ZB4 = [4, 10]
+
+[circuit]
+L = [3, 5]
+rounds = "2L+1"
+schedule = "Z2Z_X2X"
+placement = "ul"
+flow_start = 0
+
+[noise]
+model = "SI1000_modular"
+p = [0.001]
+N = [1, 10]

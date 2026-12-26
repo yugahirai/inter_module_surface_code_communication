@@ -3,7 +3,5 @@ __pycache__/
 .cache/
 .ruff_cache/
 paper.pdf
-circuit/
-figs/
 noise_circuit/
 make_circuit.sh

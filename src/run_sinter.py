@@ -70,7 +70,7 @@ def read_name(path: Path) -> dict:
         key: NUMBERS.get(key, str)(value)
         for key, value in match.groupdict(DEFAULT_SCHEDULE).items()
     }
-    # the lattice surgery circuits are stored in <noise family>/<schedule>/
+    # the lattice surgery circuits are stored in <noise model>/<schedule>/
     schedule = metadata["schedule"] if surface else path.parent.name
     return dict(metadata=metadata, schedule=schedule, path=path)
 

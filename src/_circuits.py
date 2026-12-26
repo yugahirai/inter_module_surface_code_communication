@@ -16,7 +16,6 @@ from typing import Callable
 import stim
 
 from _module_noise import get_modules
-from _noise import MODULAR_SUFFIX
 from intermodule_ls.circuit_builder._circuit_builder import (
     MERGE_STAGES,
     TELS_STAGES,
@@ -24,7 +23,7 @@ from intermodule_ls.circuit_builder._circuit_builder import (
     build_tels_circuit,
 )
 from intermodule_ls.circuit_builder._paths import (
-    CIRCUIT_DIR,
+    HYPERBOLIC_DIR,
     circuit_path,
     protocol_labels,
 )
@@ -171,9 +170,7 @@ def build_lattice_surgery(args, schedule: str, d: int, rule: str) -> Built:
         label += f"_rounds{rounds}"
 
     def path(noise_model: str, p: float = None, N: float = None) -> Path:
-        if p is not None and noise_model.endswith(MODULAR_SUFFIX):
-            noise_model = f"{noise_model}_N{N:g}"
-        return circuit_path(noise_model, schedule, d, labels, p)
+        return circuit_path(noise_model, schedule, d, labels, p, N)
 
     modules = get_modules(circuit, d, schedule, args.tels)
     return Built(
@@ -189,6 +186,6 @@ def build_hyperbolic_code(surface: str, schedule: str, L: int, rule: str) -> Bui
 
     def path(noise_model: str, p: float = None, N: float = None) -> Path:
         noise = "without_noise" if p is None else f"p{p}_N{N:g}_{noise_model}"
-        return CIRCUIT_DIR / noise_model / surface / f"circuit_{label}_{noise}.stim"
+        return HYPERBOLIC_DIR / noise_model / surface / f"circuit_{label}_{noise}.stim"
 
     return Built(builder.build(), builder.module_of, True, label, path, builder)

@@ -1,0 +1,8 @@
+name = "torus"
+kind = "torus"
+
+[lattice]
+d = 6
+
+[circuit]
+rounds = "d+1"

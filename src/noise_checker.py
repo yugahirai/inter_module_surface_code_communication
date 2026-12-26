@@ -1,7 +1,7 @@
 """Check and draw the noise channels of the noisy circuits in a directory.
 
-python src/noise_checker.py circuit/rounds_dover2/SI1000
-python src/noise_checker.py circuit/SI1000_modular/genus3 --draw 5
+python src/noise_checker.py circuit/intermodule_ls/rounds_dover2
+python src/noise_checker.py circuit/modular_hyperbolic/SI1000_modular/genus3 --draw 5
 """
 
 import argparse

@@ -1,0 +1,78 @@
+name = "genus7_ring"
+kind = "hyperbolic"
+
+[tiling]
+squares = 24
+vertex_degree = 8
+pairs = [
+  [0, 1, 12, 2], [0, 2, 15, 1], [0, 3, 12, 4], [0, 4, 16, 3],
+  [1, 1, 13, 2], [1, 2, 12, 1], [1, 3, 13, 4], [1, 4, 20, 3],
+  [2, 1, 14, 2], [2, 2, 13, 1], [2, 3, 14, 4], [2, 4, 18, 3],
+  [3, 1, 15, 2], [3, 2, 14, 1], [3, 3, 15, 4], [3, 4, 22, 3],
+  [4, 1, 16, 2], [4, 2, 19, 1], [4, 3, 16, 4], [4, 4, 14, 3],
+  [5, 1, 17, 2], [5, 2, 16, 1], [5, 3, 17, 4], [5, 4, 21, 3],
+  [6, 1, 18, 2], [6, 2, 17, 1], [6, 3, 18, 4], [6, 4, 12, 3],
+  [7, 1, 19, 2], [7, 2, 18, 1], [7, 3, 19, 4], [7, 4, 23, 3],
+  [8, 1, 20, 2], [8, 2, 23, 1], [8, 3, 20, 4], [8, 4, 15, 3],
+  [9, 1, 21, 2], [9, 2, 20, 1], [9, 3, 21, 4], [9, 4, 19, 3],
+  [10, 1, 22, 2], [10, 2, 21, 1], [10, 3, 22, 4], [10, 4, 13, 3],
+  [11, 1, 23, 2], [11, 2, 22, 1], [11, 3, 23, 4], [11, 4, 17, 3],
+]
+
+[layout]
+gap = 4
+boxes = [
+  [0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0], [4, 0, 0, 0], [5, 0, 0, 0],
+  [0, 2, 0, 1], [1, 2, 0, 1], [2, 2, 0, 1], [3, 2, 0, 1], [4, 2, 0, 1], [5, 2, 0, 1],
+  [0, 1, 0, 0], [1, 1, 0, 0], [2, 1, 0, 0], [3, 1, 0, 0], [4, 1, 0, 0], [5, 1, 0, 0],
+  [0, 3, 0, 1], [1, 3, 0, 1], [2, 3, 0, 1], [3, 3, 0, 1], [4, 3, 0, 1], [5, 3, 0, 1],
+]
+
+[observables.logical_z]
+# 14 = k = 2g independent logical Z operators (full logical basis).
+# ZA*: flow loops of family 0 (the tubes [t, 12+t]), weight 2L, along the circuit flow.
+# ZD*: Z on the main diagonals of the listed squares (closed strings between X corners);
+#      ZD1-ZD6 weight 2L, ZD7 weight 6L. Together with ZA* they span all 14 logical qubits.
+ZA0 = { squares = [0, 12], flow = 0 }
+ZA1 = { squares = [1, 13], flow = 0 }
+ZA2 = { squares = [2, 14], flow = 0 }
+ZA4 = { squares = [4, 16], flow = 0 }
+ZA5 = { squares = [5, 17], flow = 0 }
+ZA8 = { squares = [8, 20], flow = 0 }
+ZA9 = { squares = [9, 21], flow = 0 }
+ZD1 = [12, 14]
+ZD2 = [7, 17]
+ZD3 = [16, 18]
+ZD4 = [11, 21]
+ZD5 = [20, 22]
+ZD6 = [3, 13]
+ZD7 = [2, 4, 5, 8, 13, 21]
+
+[observables.logical_x]
+# X partners at L = 1: X_i anticommutes with Z_i only.
+ZA0 = [0, 6, 10, 15, 19, 23]
+ZA1 = [1, 15]
+ZA2 = [0, 6, 10, 12, 14, 15, 19, 23]
+ZA4 = [16, 18]
+ZA5 = [7, 17]
+ZA8 = [20, 22]
+ZA9 = [9, 23]
+ZD1 = [0, 12]
+ZD2 = [7, 19]
+ZD3 = [6, 18]
+ZD4 = [11, 23]
+ZD5 = [10, 22]
+ZD6 = [3, 15]
+ZD7 = [0, 2, 12, 14]
+
+[circuit]
+L = [3, 5]
+rounds = "2L+1"
+schedule = "Z2Z_X2X"
+placement = "ul"
+flow_start = 0
+
+[noise]
+model = "SI1000_modular"
+p = [0.001]
+N = [1, 10]

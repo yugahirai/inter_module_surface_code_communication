@@ -56,6 +56,10 @@ The three steps are always the same:
 `--max_errors` errors (default 1000) or `--max_shots` shots (default 10^11). It
 continues from the CSV file it finds, so a run can be stopped and started again.
 
+The circuits of the two code families are kept apart, in `circuit/intermodule_ls/`
+and `circuit/modular_hyperbolic/`; `run_sinter.py 8 circuit/intermodule_ls` samples
+only one of them.
+
 ## Inter-module lattice surgery
 
 The benchmark is the logical Bell-pair generation of Fig. 6: two patches of
@@ -101,6 +105,18 @@ uv run src/plot.py --tels 4 --rounds d/2 --x-axis N --schedule bell_pair_meas \
 `anyZZ` (`anyXX`) is the probability that the ZZ (XX) observable of at least one
 of the pairs is flipped.
 
+`plot_compare_dover2.py` compares TELS with the generation of the same number of
+pairs one by one, each by a lattice surgery with d/2 rounds (and with
+`--d-rounds` also with d rounds). The lines of the latter are `1 - (1 - P_L)^P`
+for the measured error rate `P_L` of one pair.
+
+```sh
+uv run src/make_noisy_circuit.py --schedule bell_pair_meas --d 3 5 7 --rounds d d/2 \
+    --noise_model SI1000_modular --N 1 10 100
+uv run src/run_sinter.py 8
+uv run src/plot_compare_dover2.py --schedule bell_pair_meas --d-rounds
+```
+
 ## Modular hyperbolic surface codes
 
 `--surface` builds a closed surface code made of square modules that are
@@ -126,6 +142,9 @@ uv run src/plot.py --surface genus3
 | `walking`, `zigzag_walking`, `normal_walking` | walking circuits, which swap the data and the measure qubits | `genus3` |
 | `Z2Z_X2X_bell`, `zigzag_bell` | seam gates carried by Bell pairs and Bell measurements | `genus3` |
 
+On `genus2_star` every gate between two modules already is the generation of a
+Bell pair or a Bell measurement, so it has no separate `_bell` schedules.
+
 `plot.py --surface NAME` draws the logical error rate per round of each logical
 qubit against `N`. `--figure` chooses the layout:
 
@@ -138,22 +157,99 @@ qubit against `N`. `--figure` chooses the layout:
 The first build of a large circuit takes a while (about a minute for L = 11);
 the result is kept in `.cache/`.
 
-## Figures of the paper
+## Reproducing the results of the paper
 
-The figures use `--noise_model SI1000_modular`, `--N 1 2 5 10 20 50 100`,
-`p = 0.001` and the two-pass correlated decoder of PyMatching. The last two are
-the defaults.
+All results use `p = 0.001`, the `SI1000_modular` noise model with
+`N = 1, 2, 5, 10, 20, 50, 100`, and the two-pass correlated decoder of PyMatching
+(the default decoder).
 
-| Figure | Circuits (`make_noisy_circuit.py`) | Plot (`plot.py`) |
-| --- | --- | --- |
-| 7 | `--schedule lrc_nz lrc_z2z lrc_z2x --d 3 5 7 9 11 13` | `--x-axis N --schedule lrc_nz lrc_z2z lrc_z2x --observable 0 1` |
-| 8 | `--schedule haug bell_pair_z2z bell_pair_meas --d 3 5 7 9 11 13` | `--x-axis N --schedule haug bell_pair_z2z bell_pair_meas --observable 0 1` |
-| 9 | `--tels --P 4 --rounds d/2 --schedule bell_pair_meas`; for the comparison `--schedule bell_pair_meas` with `--rounds d/2` and with `--rounds d` | TELS curves: `--tels 4 --rounds d/2 --x-axis N --schedule bell_pair_meas --observable anyZZ anyXX` |
-| 13 | `--surface genus3 --schedule Z2Z_X2X zigzag walking` | `--surface genus3` |
-| 14 | `--surface genus3 --schedule Z2Z_X2X_bell` | `--surface genus3 --figure compare --schedule Z2Z_X2X_bell --legend-title ""` |
-| 15 | `--surface genus2_star --schedule Z2Z_X2X zigzag` | `--surface genus2_star` |
+### 1. Circuits
 
-`--pdf` saves a plot as a PDF.
+```sh
+# Fig. 7 and 8: lattice surgery with d merged rounds
+uv run src/make_noisy_circuit.py \
+    --schedule lrc_nz lrc_z2z lrc_z2x haug bell_pair_z2z bell_pair_meas \
+    --d 3 5 7 9 11 13 --noise_model SI1000_modular --N 1 2 5 10 20 50 100
+
+# Fig. 9: lattice surgery with d/2 merged rounds, and TELS with four Bell pairs
+uv run src/make_noisy_circuit.py --schedule bell_pair_meas --rounds d/2 \
+    --d 3 5 7 9 11 13 --noise_model SI1000_modular --N 1 2 5 10 20 50 100
+uv run src/make_noisy_circuit.py --tels --P 4 --schedule bell_pair_meas --rounds d/2 \
+    --d 3 5 7 9 11 13 --noise_model SI1000_modular --N 1 2 5 10 20 50 100
+
+# Fig. 13 and 14: {4,8} surface
+uv run src/make_noisy_circuit.py --surface genus3 \
+    --schedule Z2Z_X2X zigzag walking Z2Z_X2X_bell --L 5 --N 1 2 5 10 20 50 100
+
+# Fig. 15: {4,6} surface
+uv run src/make_noisy_circuit.py --surface genus2_star \
+    --schedule Z2Z_X2X zigzag --L 5 --N 1 2 5 10 20 50 100
+```
+
+This writes 432 circuit files in about three minutes.
+
+### 2. Sampling
+
+```sh
+uv run src/run_sinter.py 8    # 8: number of worker processes
+```
+
+Each circuit is sampled until 1000 logical errors are seen. This is the
+expensive step: the largest distances at small `N` have logical error rates below
+10^-6 and need billions of shots. The run can be stopped at any time and started
+again; `plot.py` draws whatever is in `csv/`. To sample one part only, give a
+folder or a filter, for example `run_sinter.py 8 circuit/modular_hyperbolic`,
+`--schedule lrc_z2z` or `--surface genus3`.
+
+### 3. Figures
+
+```sh
+# Fig. 7: long-range couplers with three CNOT schedules
+uv run src/plot.py --x-axis N --schedule lrc_nz lrc_z2z lrc_z2x --observable 0 1
+
+# Fig. 8: interfaces with Bell pairs or Bell measurements
+uv run src/plot.py --x-axis N --schedule haug bell_pair_z2z bell_pair_meas --observable 0 1
+
+# Fig. 9: TELS against the individual generation with d/2 and with d rounds
+uv run src/plot_compare_dover2.py --schedule bell_pair_meas --d-rounds
+
+# Fig. 13: {4,8} surface, straight, zigzag and walking
+uv run src/plot.py --surface genus3 --L 5
+
+# Fig. 14: {4,8} surface with Bell pairs and Bell measurements at the seams
+uv run src/plot.py --surface genus3 --L 5 --figure compare --schedule Z2Z_X2X_bell \
+    --legend-title ""
+
+# Fig. 15: {4,6} surface, straight and zigzag
+uv run src/plot.py --surface genus2_star --L 5
+```
+
+The figures are written to `figs/` as PNG files; `--pdf` writes PDF files and
+`--ylim LOW HIGH` fixes the range of the y axis.
+
+### 4. Fault distances
+
+The last line that `fault_distance.py` prints is the fault distance. It is `d` for
+the proposed interfaces with `d` rounds and for TELS; `haug` has ⌊(3d+2)/4⌋, and a
+single lattice surgery with `d/2` rounds has only ⌈d/2⌉ because of its shorter
+distance in time. The hyperbolic codes with `L = 5` have 10.
+
+```sh
+# shortest graphlike error of every lattice surgery and TELS circuit
+for f in $(find circuit/intermodule_ls -name "*_N10.stim" | sort); do
+    echo "$f: $(uv run src/fault_distance.py "$f" | tail -n 1)"
+done
+
+# search that includes hyperedges, up to d = 5
+for f in circuit/intermodule_ls/rounds_d/SI1000_modular/*/*_d[35]_*_N10.stim; do
+    echo "$f: $(uv run src/fault_distance.py "$f" --hyperedge | tail -n 1)"
+done
+
+# shortest graphlike error of the hyperbolic codes
+for f in circuit/modular_hyperbolic/SI1000_modular/*/*_N10_SI1000_modular.stim; do
+    echo "$f: $(uv run src/fault_distance.py "$f" | tail -n 1)"
+done
+```
 
 ## Noise models
 
@@ -179,11 +275,11 @@ modules is `N` times larger: `p_seam = N p`. `--N` takes one or more values.
 # fault distance of a noisy circuit: shortest graphlike error, or with --hyperedge
 # the heuristic search that includes hyperedges
 uv run src/fault_distance.py \
-    circuit/SI1000/lrc_z2z/circuit_remote_lattice_surgery_d5_t1_p0.001_SI1000_modular_N10.stim
+    circuit/intermodule_ls/rounds_d/SI1000_modular/lrc_z2z/circuit_remote_lattice_surgery_d5_t1_p0.001_SI1000_modular_N10.stim
 
 # compare the noise of every SI1000_modular circuit in a directory with the plain
 # model, and draw the noise of the circuits of size 3 to noise_circuit/
-uv run src/noise_checker.py circuit/SI1000 --draw 3
+uv run src/noise_checker.py circuit/intermodule_ls/rounds_d --draw 3
 
 # detecting regions of each observable and the connectivity -> figs/
 uv run src/output_circuit.py --schedule bell_pair_meas --d 5
@@ -209,9 +305,9 @@ Each script lists all its options with `--help`
 
 | File | Content |
 | --- | --- |
-| `circuit/SI1000/<schedule>/circuit_remote_lattice_surgery_<schedule>_d<d>_t1_p<p>_SI1000_modular_N<N>.stim` | lattice surgery circuit (`lrc_z2z` is left out of the file name) |
-| `circuit/rounds_dover2/...`, `circuit/tels_P4_rounds_dover2/...` | the same with `--rounds d/2`, and with `--tels --P 4` |
-| `circuit/<noise model>/<surface>/circuit_<surface>_L<L>_r<rounds>_s<schedule>_p<p>_N<N>_<noise model>.stim` | hyperbolic circuit (`Z2Z_X2X` is left out of the file name) |
+| `circuit/intermodule_ls/rounds_d/<noise model>/<schedule>/circuit_remote_lattice_surgery_<schedule>_d<d>_t1_p<p>_<noise model>_N<N>.stim` | lattice surgery circuit with d merged rounds (`lrc_z2z` is left out of the file name) |
+| `circuit/intermodule_ls/rounds_dover2/...`, `circuit/intermodule_ls/tels_P4_rounds_dover2/...` | the same with `--rounds d/2`, and with `--tels --P 4 --rounds d/2` |
+| `circuit/modular_hyperbolic/<noise model>/<surface>/circuit_<surface>_L<L>_r<rounds>_s<schedule>_p<p>_N<N>_<noise model>.stim` | hyperbolic circuit (`Z2Z_X2X` is left out of the file name) |
 | `..._without_noise.stim` | the circuit before the noise is added |
 | `csv/local_lattice_surgery_SI1000.csv`, `csv/local_lattice_surgery_SI1000_tels.csv` | sinter results of lattice surgery and of TELS |
 | `csv/<noise model>.csv` | sinter results of the hyperbolic codes |

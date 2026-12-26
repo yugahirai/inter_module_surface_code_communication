@@ -1,0 +1,70 @@
+name = "genus6_rate075"
+kind = "hyperbolic"
+
+# genus-6 surface, 16 squares, vertex degrees 8 and 16 (4 + 2 vertices), [[16 L^2, 12, 2L]], rate k/n = 0.75/L^2.
+# Both flow families: 7 loops each (one of 4 squares, six of 2), 6 independent per family, together all 12 logical qubits.
+# Min-weight errors per tracked loop at L=3: Z observables 29, 29, 33, 33, 60, 60; X observables (X on the same loops) 73, 73, 73, 73, 82, 82 (each family).
+# Squares 0-7 flow to side 1, 8-15 to side 2. flow_start = 0 protects ZA*, flow_start = 1 protects ZB*.
+# vertex_degree is a list (mixed degrees).
+
+[tiling]
+squares = 16
+vertex_degree = [8, 16]
+pairs = [
+  [0, 1, 8, 4], [0, 2, 12, 1], [0, 3, 8, 2], [0, 4, 10, 3],
+  [1, 1, 9, 4], [1, 2, 13, 1], [1, 3, 14, 2], [1, 4, 13, 3],
+  [2, 1, 10, 4], [2, 2, 14, 1], [2, 3, 10, 2], [2, 4, 14, 3],
+  [3, 1, 11, 4], [3, 2, 10, 1], [3, 3, 11, 2], [3, 4, 12, 3],
+  [4, 1, 12, 4], [4, 2, 9, 1], [4, 3, 12, 2], [4, 4, 9, 3],
+  [5, 1, 13, 4], [5, 2, 11, 1], [5, 3, 13, 2], [5, 4, 11, 3],
+  [6, 1, 14, 4], [6, 2, 15, 1], [6, 3, 9, 2], [6, 4, 15, 3],
+  [7, 1, 15, 4], [7, 2, 8, 1], [7, 3, 15, 2], [7, 4, 8, 3],
+]
+
+[layout]
+gap = 4
+boxes = [
+  [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0],
+  [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1],
+]
+
+[observables.logical_z]
+ZA2 = { squares = [2, 10], flow = 0 }
+ZA4 = { squares = [4, 12], flow = 0 }
+ZA0 = { squares = [0, 8], flow = 0 }
+ZA3 = { squares = [3, 11], flow = 0 }
+ZA5 = { squares = [5, 13], flow = 0 }
+ZA7 = { squares = [7, 15], flow = 0 }
+ZB2 = { squares = [2, 14], flow = 1 }
+ZB4 = { squares = [4, 9], flow = 1 }
+ZB1 = { squares = [1, 13], flow = 1 }
+ZB6 = { squares = [6, 15], flow = 1 }
+ZB5 = { squares = [5, 11], flow = 1 }
+ZB7 = { squares = [7, 8], flow = 1 }
+
+[observables.logical_x]
+# X partners at L = 1 (X_i anticommutes with Z_i only).
+ZA2 = [2, 14]
+ZA4 = [4, 9]
+ZA0 = [6, 7, 8, 15]
+ZA3 = [1, 5, 11, 13]
+ZA5 = [1, 13]
+ZA7 = [6, 15]
+ZB2 = [2, 10]
+ZB4 = [4, 12]
+ZB1 = [3, 5, 11, 13]
+ZB6 = [0, 7, 8, 15]
+ZB5 = [3, 11]
+ZB7 = [0, 8]
+
+[circuit]
+L = [3, 5]
+rounds = "2L+1"
+schedule = "Z2Z_X2X"
+placement = "ul"
+flow_start = 0
+
+[noise]
+model = "SI1000_modular"
+p = [0.001]
+N = [1, 10]

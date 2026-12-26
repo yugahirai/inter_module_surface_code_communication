@@ -1,7 +1,7 @@
 """Fault distance of a noisy circuit written by make_noisy_circuit.py.
 
-python src/fault_distance.py circuit/SI1000/haug/<name>.stim
-python src/fault_distance.py circuit/SI1000/haug/<name>.stim --hyperedge
+python src/fault_distance.py circuit/intermodule_ls/rounds_d/SI1000_modular/haug/<name>.stim
+python src/fault_distance.py circuit/intermodule_ls/rounds_d/SI1000_modular/haug/<name>.stim --hyperedge
 """
 
 import argparse

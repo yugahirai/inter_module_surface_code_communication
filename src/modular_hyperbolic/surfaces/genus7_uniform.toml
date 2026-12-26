@@ -1,0 +1,81 @@
+name = "genus7_uniform"
+kind = "hyperbolic"
+
+# genus-7 {4,8} surface, 24 squares, [[24 L^2, 14, 2L]]. Squares 0-11 flow to side 1, 12-23 to side 2.
+# Both flow families: 7 independent loops each, together all 14 logical qubits.
+# The two families have the same loop structure and the same leading-term spectrum.
+# Leading term per observable (length of shortest flipping X logical, number of them):
+#   ZA3, ZB0 (6-square loops):          L=3 (6, 3)    L=5 (10, 3)
+#   ZA6-8, ZB9-11:                      L=3 (6, 33)   L=5 (10, 581)
+#   ZA9-11, ZB6-8:                      L=3 (6, 60)   L=5 (10, 1156)
+# One walking circuit protects one family: flow_start = 0 for ZA*, flow_start = 1 for ZB*.
+
+[tiling]
+squares = 24
+vertex_degree = 8
+pairs = [
+  [0, 1, 12, 4], [0, 2, 15, 1], [0, 3, 13, 2], [0, 4, 16, 3],
+  [1, 1, 13, 4], [1, 2, 16, 1], [1, 3, 14, 2], [1, 4, 17, 3],
+  [2, 1, 14, 4], [2, 2, 17, 1], [2, 3, 12, 2], [2, 4, 15, 3],
+  [3, 1, 15, 4], [3, 2, 18, 1], [3, 3, 16, 2], [3, 4, 19, 3],
+  [4, 1, 16, 4], [4, 2, 19, 1], [4, 3, 17, 2], [4, 4, 20, 3],
+  [5, 1, 17, 4], [5, 2, 20, 1], [5, 3, 15, 2], [5, 4, 18, 3],
+  [6, 1, 18, 4], [6, 2, 21, 1], [6, 3, 18, 2], [6, 4, 21, 3],
+  [7, 1, 19, 4], [7, 2, 22, 1], [7, 3, 19, 2], [7, 4, 22, 3],
+  [8, 1, 20, 4], [8, 2, 23, 1], [8, 3, 20, 2], [8, 4, 23, 3],
+  [9, 1, 21, 4], [9, 2, 12, 1], [9, 3, 21, 2], [9, 4, 12, 3],
+  [10, 1, 22, 4], [10, 2, 13, 1], [10, 3, 22, 2], [10, 4, 13, 3],
+  [11, 1, 23, 4], [11, 2, 14, 1], [11, 3, 23, 2], [11, 4, 14, 3],
+]
+
+[layout]
+gap = 4
+boxes = [
+  [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1],
+  [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3],
+]
+
+[observables.logical_z]
+ZA3 = { squares = [3, 15, 5, 17, 4, 16], flow = 0 }
+ZA6 = { squares = [6, 18], flow = 0 }
+ZA7 = { squares = [7, 19], flow = 0 }
+ZA8 = { squares = [8, 20], flow = 0 }
+ZA9 = { squares = [9, 21], flow = 0 }
+ZA10 = { squares = [10, 22], flow = 0 }
+ZA11 = { squares = [11, 23], flow = 0 }
+ZB0 = { squares = [0, 15, 2, 17, 1, 16], flow = 1 }
+ZB6 = { squares = [6, 21], flow = 1 }
+ZB7 = { squares = [7, 22], flow = 1 }
+ZB8 = { squares = [8, 23], flow = 1 }
+ZB9 = { squares = [9, 12], flow = 1 }
+ZB10 = { squares = [10, 13], flow = 1 }
+ZB11 = { squares = [11, 14], flow = 1 }
+
+[observables.logical_x]
+# X partners at L = 1 (X_i anticommutes with Z_i only).
+ZA3 = [2, 3, 4, 15, 16, 17]
+ZA6 = [0, 5, 15, 18]
+ZA7 = [0, 4, 16, 19]
+ZA8 = [2, 4, 17, 20]
+ZA9 = [9, 12]
+ZA10 = [10, 13]
+ZA11 = [11, 14]
+ZB0 = [3, 4, 5, 15, 16, 17]
+ZB6 = [6, 18]
+ZB7 = [7, 19]
+ZB8 = [8, 20]
+ZB9 = [0, 5, 12, 15]
+ZB10 = [1, 3, 13, 16]
+ZB11 = [1, 5, 14, 17]
+
+[circuit]
+L = [3, 5]
+rounds = "2L+1"
+schedule = "Z2Z_X2X"
+placement = "ul"
+flow_start = 0
+
+[noise]
+model = "SI1000_modular"
+p = [0.001]
+N = [1, 10]
